@@ -1,0 +1,14 @@
+{
+  "name": "hold-to-confirm",
+  "title": "Hold to Confirm",
+  "export": "HoldToConfirm",
+  "item": null,
+  "category": "Buttons",
+  "description": "A button you press and hold. It fills as you hold, and only acts when it is full.",
+  "behaviour": "Pressing with a mouse, a finger, Enter or Space starts a fill that grows from the left at a steady speed for duration seconds. When it is full, onConfirm runs once and the label changes to doneLabel. Letting go, sliding off, or losing focus before then drains the fill over release seconds and nothing happens; pressing again carries on from wherever it has drained to. While held the button sinks to press. A screen reader's click can't be held, so the first one changes the label to 'Press again to confirm' and the second confirms. The long press menu on phones is suppressed. Under prefers-reduced-motion: reduce the button doesn't sink, but the fill stays, because it is the only thing that tells you how long is left.",
+  "demoChildren": ["Hold to send ₦48,500"],
+  "tags": ["button", "confirm", "payment", "delete", "press and hold"],
+  "plugins": [],
+  "dependencies": ["gsap@3.13.0", "@gsap/react@2.1.2"],
+  "added": "2026-12-25"
+}
