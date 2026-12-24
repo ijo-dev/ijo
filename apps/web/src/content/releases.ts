@@ -19,6 +19,19 @@ export type Release = {
 
 export const releases: Release[] = [
   {
+    date: "2026-12-25",
+    title: "Three for anything with money in it",
+    summary:
+      "Hold to Confirm, Number Roller and Sliding Tabs. The small moments a payments app gets wrong: sending by mistake, a balance that jumps, and losing track of which view you're in.",
+    components: ["hold-to-confirm", "number-roller", "sliding-tabs"],
+    changes: [
+      "Hold to Confirm fills while you hold it and only acts when it is full. It works from a keyboard, and a screen reader is asked twice instead.",
+      "Number Roller moves only the digits that changed, and counts them from the right, so a number can grow without everything shifting.",
+      "Sliding Tabs measures its own labels, so they can be any width. It is a real radio group underneath.",
+      'The prompt box knows the words for these: try "stop people sending money by mistake".',
+    ],
+  },
+  {
     date: "2026-10-26",
     title: "What do you want to animate?",
     summary:

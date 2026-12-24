@@ -102,7 +102,7 @@ test("search filters by category with Tab and suggests words when nothing matche
     "aria-pressed",
     "true",
   );
-  await expect(dialog.getByText("4 matching components")).toBeVisible();
+  await expect(dialog.getByText("5 matching components")).toBeVisible();
 
   // The filter row keeps its full height even when the list below is long.
   const all = dialog.getByRole("button", { name: "All", exact: true });
@@ -132,7 +132,7 @@ test("the changelog lists releases newest first and moves the ruler as you scrol
 }) => {
   await page.goto("/changelog");
   const releases = page.locator("[data-entry]");
-  await expect(releases.first()).toContainText("What do you want to animate?");
+  await expect(releases.first()).toContainText("Three for anything with money in it");
   const head = page.locator("[data-playhead]").first();
   const before = await head.evaluate((el) => el.style.getPropertyValue("--p"));
   await releases.last().scrollIntoViewIfNeeded();

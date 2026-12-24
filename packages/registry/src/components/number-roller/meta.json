@@ -1,0 +1,14 @@
+{
+  "name": "number-roller",
+  "title": "Number Roller",
+  "export": "NumberRoller",
+  "item": null,
+  "category": "Text",
+  "description": "Rolls each digit of a number to its new value, like the counter on an old fuel pump.",
+  "behaviour": "Every digit is a reel of 0 to 9 behind a window one line tall. Change the text and each reel rolls to its new digit over duration, starting from the right with stagger between them; digits that didn't change don't move. Anything that isn't a digit, such as a currency sign, a comma or a percent sign, stays where it is. Reels are counted from the right, so when a number grows from 950,000 to 1,250,000 the units are still the units. With countIn on, it rolls up from zero the first time it appears. Figures are tabular, so the number doesn't wobble as it rolls. A visually hidden copy of the real number sits alongside, so screen readers hear the number once and never the reels. Children must be a plain string. Under prefers-reduced-motion: reduce the new number is simply there.",
+  "demoChildren": ["₦1,250,000"],
+  "tags": ["number", "counter", "money", "balance", "digits"],
+  "plugins": [],
+  "dependencies": ["gsap@3.13.0", "@gsap/react@2.1.2"],
+  "added": "2026-12-25"
+}

@@ -1,0 +1,96 @@
+<!--
+  Hold to Confirm — a button you press and hold. It fills as you hold, and only acts when full.
+  Listen for the "confirm" event. Works with a mouse, a finger, Enter and Space.
+  Under prefers-reduced-motion: reduce the button doesn't sink; the fill stays.
+-->
+<style>
+  [data-slot="hold-to-confirm"] {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  [data-slot="hold-to-confirm-fill"] {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0.15;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  [data-slot="hold-to-confirm-label"] {
+    position: relative;
+  }
+</style>
+
+<button type="button" data-slot="hold-to-confirm" id="hold-to-confirm">
+  <span data-slot="hold-to-confirm-fill" aria-hidden="true"></span>
+  <span data-slot="hold-to-confirm-label" aria-live="polite">Hold to send ₦48,500</span>
+</button>
+
+<script type="module">
+  import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+
+  const button = document.querySelector("#hold-to-confirm");
+  const fill = button.querySelector("[data-slot='hold-to-confirm-fill']");
+  const label = button.querySelector("[data-slot='hold-to-confirm-label']");
+  const options = { doneLabel: "Done", duration: 1.2, release: 0.3, press: 0.97 };
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let done = false;
+  let asked = false;
+
+  const sink = (scale) =>
+    still.matches ||
+    gsap.to(button, { scale, duration: 0.2, ease: "power2.out", overwrite: "auto" });
+
+  const finish = () => {
+    done = true;
+    label.textContent = options.doneLabel;
+    button.setAttribute("aria-disabled", "true");
+    sink(1);
+    button.dispatchEvent(new CustomEvent("confirm", { bubbles: true }));
+  };
+
+  const start = () => {
+    if (done) return;
+    sink(options.press);
+    const left = 1 - gsap.getProperty(fill, "scaleX");
+    gsap.to(fill, {
+      scaleX: 1,
+      duration: options.duration * left,
+      ease: "none",
+      overwrite: true,
+      onComplete: finish,
+    });
+  };
+
+  const stop = () => {
+    if (done) return;
+    sink(1);
+    gsap.to(fill, { scaleX: 0, duration: options.release, ease: "power2.out", overwrite: true });
+  };
+
+  const isKey = (event) => event.key === "Enter" || event.key === " ";
+  button.addEventListener("pointerdown", (event) => event.button === 0 && start());
+  for (const name of ["pointerup", "pointerleave", "pointercancel", "blur"])
+    button.addEventListener(name, stop);
+  button.addEventListener("contextmenu", (event) => event.preventDefault());
+  button.addEventListener("keydown", (event) => {
+    if (!isKey(event)) return;
+    event.preventDefault();
+    if (!event.repeat) start();
+  });
+  button.addEventListener("keyup", (event) => {
+    if (!isKey(event)) return;
+    event.preventDefault();
+    stop();
+  });
+  // detail is 0 only for a click nobody could hold, such as a screen reader's.
+  button.addEventListener("click", (event) => {
+    if (event.detail !== 0 || done) return;
+    if (asked) return finish();
+    asked = true;
+    label.textContent = "Press again to confirm";
+  });
+</script>

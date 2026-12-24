@@ -1,0 +1,100 @@
+<!--
+  Sliding Tabs — a row of choices with one marker that slides to whichever you pick.
+  Listen for the "change" event; event.detail is the index.
+  Under prefers-reduced-motion: reduce the marker is simply under the new choice.
+-->
+<style>
+  [data-slot="sliding-tabs"] {
+    position: relative;
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: #eee;
+  }
+  [data-slot="sliding-tabs-marker"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  }
+  [data-slot="sliding-tabs-item"] {
+    position: relative;
+    padding: 12px 16px;
+    cursor: pointer;
+  }
+</style>
+
+<div data-slot="sliding-tabs" id="sliding-tabs" role="radiogroup" aria-label="Show sales by">
+  <span data-slot="sliding-tabs-marker" aria-hidden="true"></span>
+  <div data-slot="sliding-tabs-item">Today</div>
+  <div data-slot="sliding-tabs-item">This week</div>
+  <div data-slot="sliding-tabs-item">This year</div>
+</div>
+
+<script type="module">
+  import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+
+  const root = document.querySelector("#sliding-tabs");
+  const marker = root.querySelector("[data-slot='sliding-tabs-marker']");
+  const items = [...root.querySelectorAll("[data-slot='sliding-tabs-item']")];
+  const options = { duration: 0.4, ease: "power3.out", stretch: 0.3 };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let index = 0;
+
+  const place = (instant) => {
+    const item = items[index];
+    const still = instant || reduced.matches;
+    const travel =
+      Math.abs(item.offsetLeft - gsap.getProperty(marker, "x")) / Math.max(1, item.offsetWidth);
+    const by = still ? 0 : Math.min(1, travel) * options.stretch;
+    gsap.killTweensOf(marker);
+    gsap.set(marker, { width: item.offsetWidth, height: item.offsetHeight, y: item.offsetTop });
+    gsap.to(marker, {
+      x: item.offsetLeft,
+      duration: still ? 0 : options.duration,
+      ease: options.ease,
+    });
+    gsap
+      .timeline()
+      .to(marker, {
+        scaleX: 1 + by,
+        scaleY: 1 - by * 0.4,
+        duration: still ? 0 : options.duration * 0.35,
+      })
+      .to(marker, {
+        scaleX: 1,
+        scaleY: 1,
+        duration: still ? 0 : options.duration * 0.65,
+        ease: options.ease,
+      });
+  };
+
+  const mark = () =>
+    items.forEach((item, i) => {
+      item.setAttribute("role", "radio");
+      item.setAttribute("aria-checked", String(i === index));
+      item.tabIndex = i === index ? 0 : -1;
+    });
+
+  const choose = (next) => {
+    if (next === index) return;
+    index = next;
+    mark();
+    place(false);
+    root.dispatchEvent(new CustomEvent("change", { detail: next }));
+  };
+
+  items.forEach((item, i) => item.addEventListener("click", () => choose(i)));
+  root.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    choose((index + step + items.length) % items.length);
+    items[index].focus();
+  });
+  mark();
+  // Reports once straight away, which puts the marker in place, then on every resize.
+  new ResizeObserver(() => place(true)).observe(root);
+</script>

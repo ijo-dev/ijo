@@ -1,0 +1,86 @@
+<!--
+  Number Roller — rolls each digit of a number to its new value, like an old fuel pump.
+  Call roller.set("₦1,250,000") whenever the number changes.
+  Under prefers-reduced-motion: reduce the new number is simply there.
+-->
+<style>
+  [data-slot="number-roller"] {
+    position: relative;
+    display: inline-flex;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="number-roller"] .window {
+    display: inline-block;
+    height: 1lh;
+    overflow: clip;
+    -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+  [data-slot="number-roller"] .reel,
+  [data-slot="number-roller"] .reel span {
+    display: block;
+  }
+  [data-slot="number-roller"] .reel span {
+    height: 1lh;
+  }
+  [data-slot="number-roller"] .sign {
+    white-space: pre;
+  }
+  [data-slot="number-roller"] .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>
+
+<span data-slot="number-roller" id="number-roller">₦1,250,000</span>
+
+<script type="module">
+  import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+
+  const root = document.querySelector("#number-roller");
+  const options = { duration: 0.8, stagger: 0.04, ease: "power3.out", countIn: true };
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const el = (className, text = "") =>
+    Object.assign(document.createElement("span"), { className, textContent: text });
+  // Remembers where each reel is, counted from the right, so units stay units.
+  let at = [];
+  let first = true;
+
+  const set = (text) => {
+    const chars = [...text];
+    root.replaceChildren(el("sr-only", text));
+    const reels = [];
+    chars.forEach((char) => {
+      const node = el(/\d/.test(char) ? "window" : "sign", /\d/.test(char) ? "" : char);
+      node.setAttribute("aria-hidden", "true");
+      if (/\d/.test(char)) {
+        const reel = el("reel");
+        reel.append(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => el("", digit)));
+        node.append(reel);
+        reels.unshift({ reel, digit: Number(char) });
+      }
+      root.append(node);
+    });
+    const jump = still.matches || (first && !options.countIn);
+    first = false;
+    reels.forEach(({ reel, digit }, i) =>
+      gsap.fromTo(
+        reel,
+        { yPercent: -10 * (at[i] ?? 0) },
+        {
+          yPercent: -10 * digit,
+          duration: jump ? 0 : options.duration,
+          delay: jump ? 0 : i * options.stagger,
+          ease: options.ease,
+        },
+      ),
+    );
+    at = reels.map((entry) => entry.digit);
+  };
+
+  set(root.textContent.trim());
+  window.roller = { set };
+</script>
