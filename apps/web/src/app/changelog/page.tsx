@@ -16,8 +16,8 @@ export default function ChangelogPage() {
           Scroll back through everything we shipped
         </h1>
         <p className="mt-4 max-w-[56ch] text-[14px]/[22px] text-text-muted">
-          A new component every week. The newest release is at the top; the ruler shows where you
-          are in time.
+          New components land here when they are ready. The newest is at the top, and the ruler
+          shows where you are in time.
         </p>
       </header>
       <TimeReel releases={releases} />
