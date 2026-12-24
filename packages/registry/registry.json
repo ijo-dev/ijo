@@ -64,6 +64,26 @@
       ]
     },
     {
+      "name": "hold-to-confirm",
+      "type": "registry:component",
+      "title": "Hold to Confirm",
+      "description": "A button you press and hold. It fills as you hold, and only acts when it is full.",
+      "categories": [
+        "buttons"
+      ],
+      "dependencies": [
+        "gsap@3.13.0",
+        "@gsap/react@2.1.2"
+      ],
+      "files": [
+        {
+          "path": "src/components/hold-to-confirm/component.tsx",
+          "type": "registry:component",
+          "target": "components/ijo/hold-to-confirm.tsx"
+        }
+      ]
+    },
+    {
       "name": "image-reveal",
       "type": "registry:component",
       "title": "Image Reveal Mask",
@@ -144,6 +164,26 @@
       ]
     },
     {
+      "name": "number-roller",
+      "type": "registry:component",
+      "title": "Number Roller",
+      "description": "Rolls each digit of a number to its new value, like the counter on an old fuel pump.",
+      "categories": [
+        "text"
+      ],
+      "dependencies": [
+        "gsap@3.13.0",
+        "@gsap/react@2.1.2"
+      ],
+      "files": [
+        {
+          "path": "src/components/number-roller/component.tsx",
+          "type": "registry:component",
+          "target": "components/ijo/number-roller.tsx"
+        }
+      ]
+    },
+    {
       "name": "pinned-scroll",
       "type": "registry:component",
       "title": "Pinned Horizontal Scroll",
@@ -220,6 +260,26 @@
           "path": "src/components/scroll-reveal/component.tsx",
           "type": "registry:component",
           "target": "components/ijo/scroll-reveal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sliding-tabs",
+      "type": "registry:component",
+      "title": "Sliding Tabs",
+      "description": "A row of choices with one marker that slides to whichever you pick.",
+      "categories": [
+        "ui"
+      ],
+      "dependencies": [
+        "gsap@3.13.0",
+        "@gsap/react@2.1.2"
+      ],
+      "files": [
+        {
+          "path": "src/components/sliding-tabs/component.tsx",
+          "type": "registry:component",
+          "target": "components/ijo/sliding-tabs.tsx"
         }
       ]
     },
