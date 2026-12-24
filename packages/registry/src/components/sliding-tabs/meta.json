@@ -1,0 +1,13 @@
+{
+  "name": "sliding-tabs",
+  "title": "Sliding Tabs",
+  "export": "SlidingTabs",
+  "category": "UI",
+  "description": "A row of choices with one marker that slides to whichever you pick.",
+  "behaviour": "One marker sits under the chosen SlidingTabsItem. Pick another and it slides across over duration, stretching a little on the way by stretch and settling back to shape; the further it goes, the more it stretches. The marker is measured from the page, so items can be any width, and it follows a resize or a font loading without animating. Its width changes at once rather than being animated. Picking again half-way sends it on from where it is. It is a real radio group: Tab reaches it once, the arrow keys move the choice, and onChange gives you the index. Style the marker with markerClassName, and the chosen item with data-active. Under prefers-reduced-motion: reduce the marker is simply under the new choice.",
+  "demoChildren": ["Today", "This week", "This year"],
+  "tags": ["tabs", "segmented control", "filter", "toggle", "switch"],
+  "plugins": [],
+  "dependencies": ["gsap@3.13.0", "@gsap/react@2.1.2"],
+  "added": "2026-12-25"
+}
