@@ -50,6 +50,18 @@ import { DrawerMenu, DrawerMenuItem } from "./components/drawer-menu/component";
 import { DrawerMenuDemo } from "./components/drawer-menu/demo";
 import { controls as drawerMenuControls } from "./components/drawer-menu/controls";
 import drawerMenuMeta from "./components/drawer-menu/meta.json";
+import { HoldToConfirm } from "./components/hold-to-confirm/component";
+import { HoldToConfirmDemo } from "./components/hold-to-confirm/demo";
+import { controls as holdToConfirmControls } from "./components/hold-to-confirm/controls";
+import holdToConfirmMeta from "./components/hold-to-confirm/meta.json";
+import { NumberRoller } from "./components/number-roller/component";
+import { NumberRollerDemo } from "./components/number-roller/demo";
+import { controls as numberRollerControls } from "./components/number-roller/controls";
+import numberRollerMeta from "./components/number-roller/meta.json";
+import { SlidingTabs, SlidingTabsItem } from "./components/sliding-tabs/component";
+import { SlidingTabsDemo } from "./components/sliding-tabs/demo";
+import { controls as slidingTabsControls } from "./components/sliding-tabs/controls";
+import slidingTabsMeta from "./components/sliding-tabs/meta.json";
 import { sources } from "./generated/sources";
 import type { Category, Meta, RegistryEntry } from "./types";
 
@@ -127,6 +139,21 @@ export const registry: RegistryEntry[] = [
     controls: drawerMenuControls,
     source: sources["drawer-menu"].source,
   },
+  {
+    meta: { ...(holdToConfirmMeta as Meta), sizeGzip: sources["hold-to-confirm"].sizeGzip },
+    controls: holdToConfirmControls,
+    source: sources["hold-to-confirm"].source,
+  },
+  {
+    meta: { ...(numberRollerMeta as Meta), sizeGzip: sources["number-roller"].sizeGzip },
+    controls: numberRollerControls,
+    source: sources["number-roller"].source,
+  },
+  {
+    meta: { ...(slidingTabsMeta as Meta), sizeGzip: sources["sliding-tabs"].sizeGzip },
+    controls: slidingTabsControls,
+    source: sources["sliding-tabs"].source,
+  },
 ];
 
 /** The live preview for each component, keyed by slug. The customize panel
@@ -145,6 +172,9 @@ export const demos = {
   accordion: AccordionDemo,
   "card-stack": CardStackDemo,
   "drawer-menu": DrawerMenuDemo,
+  "hold-to-confirm": HoldToConfirmDemo,
+  "number-roller": NumberRollerDemo,
+  "sliding-tabs": SlidingTabsDemo,
 } as const;
 
 export const byName = (name: string) => registry.find((entry) => entry.meta.name === name);
@@ -189,4 +219,11 @@ export {
   DrawerMenu,
   DrawerMenuItem,
   DrawerMenuDemo,
+  HoldToConfirm,
+  HoldToConfirmDemo,
+  NumberRoller,
+  NumberRollerDemo,
+  SlidingTabs,
+  SlidingTabsItem,
+  SlidingTabsDemo,
 };
