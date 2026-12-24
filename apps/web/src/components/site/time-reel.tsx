@@ -425,7 +425,7 @@ function Preview({ name, play, wide }: { name: string; play: boolean; wide: bool
       >
         <div
           className={clsx(
-            "demo-frame pointer-events-none w-full origin-center",
+            "demo-frame pointer-events-none w-full origin-center *:mx-auto",
             wide ? "scale-90" : "scale-[0.62]",
           )}
         >
