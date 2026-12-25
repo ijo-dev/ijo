@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import type { Control, ControlValues, Controls } from "@ijo/registry";
 
 /**
@@ -55,6 +56,21 @@ function ControlRow({
   onChange: (value: number | string | boolean) => void;
 }) {
   const id = `control-${name}`;
+
+  // On a slow phone you can move a control before the page has woken up. The
+  // browser keeps what you did, so read it once and carry on from there.
+  useEffect(() => {
+    const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+    if (!el) return;
+    if (control.kind === "range") {
+      if (Number(el.value) !== Number(value)) onChange(Number(el.value));
+    } else if (control.kind === "select") {
+      if (el.value !== String(value)) onChange(el.value);
+    } else if ("checked" in el && el.checked !== Boolean(value)) {
+      onChange(el.checked);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only what happened before the page woke up
+  }, []);
 
   if (control.kind === "range") {
     const percent = ((Number(value) - control.min) / (control.max - control.min)) * 100;
