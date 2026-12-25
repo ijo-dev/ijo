@@ -1,0 +1,24 @@
+{
+  "name": "account-check",
+  "title": "Account Check",
+  "export": "AccountCheck",
+  "item": null,
+  "category": "UI",
+  "description": "An account number field that finds whose it is, before any money moves.",
+  "behaviour": "One mark under the field fills for every digit, so you can see how many are left without counting. Spaces and letters are dropped, so a number pasted from a message works. When the last digit lands the marks close up into one line, onLookup is called, and a slow pulse runs along the line while it waits. The name rises out of the line. If nobody has the number, or the lookup fails, it says so in words, and a failure offers to check again. Change a digit while it is looking and the old answer is ignored when it comes. It is a normal text field with the number keyboard on phones, and the name is read out when it arrives. Under prefers-reduced-motion: reduce the marks and the name simply appear.",
+  "demoChildren": [],
+  "tags": [
+    "account number",
+    "input",
+    "form",
+    "bank",
+    "payment",
+    "verify"
+  ],
+  "plugins": [],
+  "dependencies": [
+    "gsap@3.13.0",
+    "@gsap/react@2.1.2"
+  ],
+  "added": "2026-12-25"
+}
