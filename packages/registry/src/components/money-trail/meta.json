@@ -1,0 +1,24 @@
+{
+  "name": "money-trail",
+  "title": "Money Trail",
+  "export": "MoneyTrail",
+  "item": null,
+  "category": "UI",
+  "description": "Shows where a transfer is: on its way, held up, arrived, or rolled back to you.",
+  "behaviour": "A coin travels along a line of places, first to last. Change at and it goes there at the same speed however far it is, filling the line behind it. With status set to waiting it rocks gently where it stopped, so a slow bank never looks like a frozen app. With status set to failed the place it stopped at gets a cross and the coin rolls all the way back to the start, because that is where the money is. A place it has passed gets a tick. The message under the line is read out whenever it changes, and the current place is marked for screen readers. Change your mind half way and it turns round from where it is. Under prefers-reduced-motion: reduce the coin doesn't travel or rock; it is simply where the money is.",
+  "demoChildren": [],
+  "tags": [
+    "transfer",
+    "payment",
+    "status",
+    "pending",
+    "progress",
+    "money"
+  ],
+  "plugins": [],
+  "dependencies": [
+    "gsap@3.13.0",
+    "@gsap/react@2.1.2"
+  ],
+  "added": "2026-12-25"
+}

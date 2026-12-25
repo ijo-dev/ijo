@@ -1,0 +1,148 @@
+<!--
+  Money Trail — shows where a transfer is: on its way, held up, arrived, or rolled back.
+  Call trail.go(at, status, message). status is "moving", "waiting" or "failed".
+  Under prefers-reduced-motion: reduce the coin is simply where the money is.
+-->
+<style>
+  [data-slot="money-trail"] {
+    position: relative;
+    --edge: 16.666%; /* half of one place: 50% divided by how many there are */
+  }
+  [data-slot="money-trail-line"] {
+    position: absolute;
+    top: 11px;
+    left: var(--edge);
+    right: var(--edge);
+    height: 2px;
+  }
+  [data-slot="money-trail-line"] > span {
+    position: absolute;
+    inset: 0;
+  }
+  [data-slot="money-trail-rail"],
+  [data-slot="money-trail-fill"] {
+    background: currentColor;
+  }
+  [data-slot="money-trail-rail"] {
+    opacity: 0.2;
+  }
+  [data-slot="money-trail-fill"] {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  [data-slot="money-trail-runner"] {
+    z-index: 2;
+  }
+  [data-slot="money-trail-coin"] {
+    position: absolute;
+    left: -8px;
+    top: -7px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #c2540a;
+  }
+  [data-slot="money-trail"] ol {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+  }
+  [data-slot="money-trail-step"]::before {
+    content: "";
+    position: relative;
+    z-index: 1;
+    display: block;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    margin: 0 auto 8px;
+    border: 2px solid #8a8a8a;
+    border-radius: 50%;
+    background: #fff;
+    font: 700 13px/20px system-ui;
+  }
+  [data-slot="money-trail-step"][data-passed]::before {
+    content: "✓";
+    z-index: 3;
+    border-color: currentColor;
+    background: currentColor;
+    -webkit-text-fill-color: #fff;
+  }
+  [data-slot="money-trail-step"][data-stopped]::before {
+    content: "✕";
+    border-color: currentColor;
+  }
+  [data-slot="money-trail-message"] {
+    margin: 12px 0 0;
+    text-align: center;
+  }
+</style>
+
+<div data-slot="money-trail" id="money-trail">
+  <div data-slot="money-trail-line" aria-hidden="true">
+    <span data-slot="money-trail-rail"></span>
+    <span data-slot="money-trail-fill"></span>
+    <span data-slot="money-trail-runner"><span data-slot="money-trail-coin"></span></span>
+  </div>
+  <ol>
+    <li data-slot="money-trail-step">You</li>
+    <li data-slot="money-trail-step">Their bank</li>
+    <li data-slot="money-trail-step">Adébáyọ̀</li>
+  </ol>
+  <p data-slot="money-trail-message" role="status">Ready to send ₦48,500</p>
+</div>
+
+<script type="module">
+  import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+
+  const root = document.querySelector("#money-trail");
+  const part = (name) => root.querySelector(`[data-slot='money-trail-${name}']`);
+  const steps = [...root.querySelectorAll("[data-slot='money-trail-step']")];
+  const options = { duration: 0.7, ease: "power2.inOut", rock: 0.06 };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const last = steps.length - 1;
+
+  const go = (at, status = "moving", message = "") => {
+    const failed = status === "failed";
+    const arrived = !failed && at >= last;
+    const to = failed ? 0 : at / last;
+    const now = gsap.getProperty(part("fill"), "scaleX");
+    const move = {
+      duration: reduced.matches
+        ? 0
+        : options.duration * Math.max(1, Math.abs(to - now) * last),
+      ease: options.ease,
+      overwrite: true,
+    };
+    root.dataset.status = arrived ? "arrived" : status;
+    part("message").textContent = message;
+    steps.forEach((step, i) => {
+      step.toggleAttribute("data-passed", !failed && (i < at || arrived));
+      step.toggleAttribute("data-stopped", failed && i === at);
+      if (!arrived && i === (failed ? 0 : at)) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
+    gsap.to(part("fill"), { scaleX: to, ...move });
+    gsap.to(part("runner"), {
+      xPercent: to * 100,
+      ...move,
+      onComplete: () => {
+        if (status !== "waiting" || reduced.matches || !options.rock) return;
+        gsap.to(part("runner"), {
+          xPercent: (to + options.rock / last) * 100,
+          duration: 1.1,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+        });
+      },
+    });
+  };
+
+  root.go = go;
+  go(1, "waiting", "The bank is slow today. It can take 10 minutes.");
+</script>
