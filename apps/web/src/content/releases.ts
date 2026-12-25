@@ -20,6 +20,19 @@ export type Release = {
 export const releases: Release[] = [
   {
     date: "2026-12-25",
+    title: "Where is my money?",
+    summary:
+      "Money Trail and Account Check. One for the minutes after you press send, one for the seconds before. Both are free, and made for slow banks and small phones.",
+    components: ["money-trail", "account-check"],
+    changes: [
+      "Money Trail shows a transfer on its way, held up, arrived, or rolled back to you. It says so in words, not only in colour.",
+      "Account Check counts the digits as you type, then brings up the owner's name before any money moves. Numbers pasted with spaces work.",
+      "Number Roller's comma now sits close to the digits beside it.",
+      "Move a slider before the page has finished loading and it still counts. On a slow connection it used to be ignored.",
+    ],
+  },
+  {
+    date: "2026-12-25",
     title: "Three for anything with money in it",
     summary:
       "Hold to Confirm, Number Roller and Sliding Tabs. The small moments a payments app gets wrong: sending by mistake, a balance that jumps, and losing track of which view you're in.",
