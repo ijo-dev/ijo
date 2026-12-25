@@ -32,7 +32,7 @@ export function SlidingTabsDemo(props: Omit<SlidingTabsProps, "children" | "onCh
         ))}
       </SlidingTabs>
       <div className="text-center" aria-live="polite">
-        <p className="text-[32px] leading-[40px] font-semibold tracking-[-0.02em] tabular-nums text-[var(--text)]">
+        <p className="text-[32px] leading-[40px] font-semibold tracking-[-0.02em] text-[var(--text)]">
           {amount}
         </p>
         <p className="mt-1 text-[14px] text-[var(--text-muted)]">{detail}</p>
