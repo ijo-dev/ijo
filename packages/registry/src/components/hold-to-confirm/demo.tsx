@@ -13,7 +13,7 @@ export function HoldToConfirmDemo(props: Omit<HoldToConfirmProps, "children" | "
         <p className="text-[14px] leading-[20px] text-[var(--text-muted)]">
           Adébáyọ̀ Farms, 20 kg of green beans
         </p>
-        <p className="mt-1 text-[28px] leading-[36px] font-semibold tabular-nums text-[var(--text)]">
+        <p className="mt-1 text-[28px] leading-[36px] font-semibold text-[var(--text)]">
           ₦48,500
         </p>
       </div>
