@@ -85,6 +85,7 @@ onUnmounted(() => gsap.killTweensOf(reels()));
 }
 .sign {
   white-space: pre;
+  font-variant-numeric: normal;
 }
 .sr-only {
   position: absolute;

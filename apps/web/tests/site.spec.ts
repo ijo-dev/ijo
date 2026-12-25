@@ -132,7 +132,7 @@ test("the changelog lists releases newest first and moves the ruler as you scrol
 }) => {
   await page.goto("/changelog");
   const releases = page.locator("[data-entry]");
-  await expect(releases.first()).toContainText("Three for anything with money in it");
+  await expect(releases.first()).toContainText("Where is my money?");
   const head = page.locator("[data-playhead]").first();
   const before = await head.evaluate((el) => el.style.getPropertyValue("--p"));
   await releases.last().scrollIntoViewIfNeeded();
@@ -252,4 +252,18 @@ test("on a phone, search fills the screen and Cancel or Back closes it", async (
   await expect(page).toHaveURL(/\/library\/card-stack$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/library$/);
+});
+
+test("a control moved before the page wakes up still counts", async ({ page }) => {
+  // Hold every script back, move the slider on the bare HTML, then let them in.
+  let open = () => {};
+  const gate = new Promise<void>((resolve) => (open = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/library/marquee", { waitUntil: "commit" });
+  await page.getByLabel("Duration", { exact: true }).fill("30");
+  open();
+  await expect(page.getByTestId("code-block")).toContainText("duration={30}");
 });

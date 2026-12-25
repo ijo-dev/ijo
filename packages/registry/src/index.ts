@@ -62,6 +62,14 @@ import { SlidingTabs, SlidingTabsItem } from "./components/sliding-tabs/componen
 import { SlidingTabsDemo } from "./components/sliding-tabs/demo";
 import { controls as slidingTabsControls } from "./components/sliding-tabs/controls";
 import slidingTabsMeta from "./components/sliding-tabs/meta.json";
+import { MoneyTrail } from "./components/money-trail/component";
+import { MoneyTrailDemo } from "./components/money-trail/demo";
+import { controls as moneyTrailControls } from "./components/money-trail/controls";
+import moneyTrailMeta from "./components/money-trail/meta.json";
+import { AccountCheck } from "./components/account-check/component";
+import { AccountCheckDemo } from "./components/account-check/demo";
+import { controls as accountCheckControls } from "./components/account-check/controls";
+import accountCheckMeta from "./components/account-check/meta.json";
 import { sources } from "./generated/sources";
 import type { Category, Meta, RegistryEntry } from "./types";
 
@@ -154,6 +162,16 @@ export const registry: RegistryEntry[] = [
     controls: slidingTabsControls,
     source: sources["sliding-tabs"].source,
   },
+  {
+    meta: { ...(moneyTrailMeta as Meta), sizeGzip: sources["money-trail"].sizeGzip },
+    controls: moneyTrailControls,
+    source: sources["money-trail"].source,
+  },
+  {
+    meta: { ...(accountCheckMeta as Meta), sizeGzip: sources["account-check"].sizeGzip },
+    controls: accountCheckControls,
+    source: sources["account-check"].source,
+  },
 ];
 
 /** The live preview for each component, keyed by slug. The customize panel
@@ -175,6 +193,8 @@ export const demos = {
   "hold-to-confirm": HoldToConfirmDemo,
   "number-roller": NumberRollerDemo,
   "sliding-tabs": SlidingTabsDemo,
+  "money-trail": MoneyTrailDemo,
+  "account-check": AccountCheckDemo,
 } as const;
 
 export const byName = (name: string) => registry.find((entry) => entry.meta.name === name);
@@ -226,4 +246,8 @@ export {
   SlidingTabs,
   SlidingTabsItem,
   SlidingTabsDemo,
+  MoneyTrail,
+  MoneyTrailDemo,
+  AccountCheck,
+  AccountCheckDemo,
 };

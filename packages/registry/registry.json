@@ -24,6 +24,26 @@
       ]
     },
     {
+      "name": "account-check",
+      "type": "registry:component",
+      "title": "Account Check",
+      "description": "An account number field that finds whose it is, before any money moves.",
+      "categories": [
+        "ui"
+      ],
+      "dependencies": [
+        "gsap@3.13.0",
+        "@gsap/react@2.1.2"
+      ],
+      "files": [
+        {
+          "path": "src/components/account-check/component.tsx",
+          "type": "registry:component",
+          "target": "components/ijo/account-check.tsx"
+        }
+      ]
+    },
+    {
       "name": "card-stack",
       "type": "registry:component",
       "title": "Card Stack",
@@ -160,6 +180,26 @@
           "path": "src/components/marquee/component.tsx",
           "type": "registry:component",
           "target": "components/ijo/marquee.tsx"
+        }
+      ]
+    },
+    {
+      "name": "money-trail",
+      "type": "registry:component",
+      "title": "Money Trail",
+      "description": "Shows where a transfer is: on its way, held up, arrived, or rolled back to you.",
+      "categories": [
+        "ui"
+      ],
+      "dependencies": [
+        "gsap@3.13.0",
+        "@gsap/react@2.1.2"
+      ],
+      "files": [
+        {
+          "path": "src/components/money-trail/component.tsx",
+          "type": "registry:component",
+          "target": "components/ijo/money-trail.tsx"
         }
       ]
     },

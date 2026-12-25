@@ -105,7 +105,12 @@ export function NumberRoller({
             </span>
           </span>
         ) : (
-          <span key={`s${key}`} aria-hidden="true" style={{ whiteSpace: "pre" }}>
+          <span
+            key={`s${key}`}
+            aria-hidden="true"
+            // A comma keeps its own width. Only digits need to be equal.
+            style={{ whiteSpace: "pre", fontVariantNumeric: "normal" }}
+          >
             {char}
           </span>
         );

@@ -1,0 +1,127 @@
+<!--
+  Account Check — an account number field that finds whose it is, before any money moves.
+  Replace findOwner with a call to your own server. Resolve null when nobody has the number.
+  Under prefers-reduced-motion: reduce the marks and the name simply appear.
+-->
+<style>
+  [data-slot="account-check-input"] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 28px/36px system-ui;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="account-check-marks"] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    overflow: hidden;
+  }
+  [data-slot="account-check-marks"] > span {
+    position: relative;
+    height: 2px;
+  }
+  [data-slot="account-check-marks"] > span::before,
+  [data-slot="account-check-mark"] {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+  }
+  [data-slot="account-check-marks"] > span::before {
+    opacity: 0.2;
+  }
+  [data-slot="account-check-mark"] {
+    transform: scaleX(0);
+  }
+  [data-slot="account-check-says"] {
+    overflow: hidden;
+    min-height: 1.5em;
+    margin-top: 12px;
+  }
+  [data-slot="account-check-says"] > span {
+    display: block;
+  }
+</style>
+
+<div data-slot="account-check" id="account-check">
+  <label for="account-number">Account number</label>
+  <input
+    id="account-number"
+    data-slot="account-check-input"
+    inputmode="numeric"
+    autocomplete="off"
+    aria-describedby="account-says"
+  />
+  <span data-slot="account-check-marks" aria-hidden="true"></span>
+  <div id="account-says" role="status" data-slot="account-check-says"><span></span></div>
+</div>
+
+<script type="module">
+  import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+
+  const findOwner = (number) =>
+    new Promise((done) =>
+      setTimeout(() => done(number.endsWith("0") ? null : "Adébáyọ̀ Farms Ltd"), 1100),
+    );
+
+  const root = document.querySelector("#account-check");
+  const input = root.querySelector("input");
+  const line = root.querySelector("[data-slot='account-check-marks']");
+  const says = root.querySelector("[data-slot='account-check-says'] > span");
+  const options = { digits: 10, duration: 0.5, ease: "power3.out" };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let value = "";
+
+  line.innerHTML = "<span><span data-slot='account-check-mark'></span></span>".repeat(
+    options.digits,
+  );
+  const marks = [...line.querySelectorAll("[data-slot='account-check-mark']")];
+
+  const show = (state, text) => {
+    const still = reduced.matches;
+    const full = value.length === options.digits;
+    root.dataset.state = state;
+    says.textContent = text;
+    gsap.killTweensOf([marks, says]);
+    gsap.set(says, { yPercent: 0 });
+    marks.forEach((mark, i) =>
+      gsap.to(mark, {
+        scaleX: i < value.length ? (full ? 1.5 : 1) : 0,
+        duration: still ? 0 : 0.18,
+      }),
+    );
+    if (state === "checking" && !still)
+      gsap.fromTo(
+        marks,
+        { opacity: 1 },
+        { opacity: 0.35, duration: 0.4, stagger: { each: 0.06, repeat: -1, yoyo: true } },
+      );
+    else gsap.to(marks, { opacity: 1, duration: 0.15 });
+    if (state === "found" && !still)
+      gsap.from(says, { yPercent: 110, duration: options.duration, ease: options.ease });
+  };
+
+  input.addEventListener("input", () => {
+    const next = input.value.replace(/\D/g, "").slice(0, options.digits);
+    input.value = next;
+    if (next === value) return;
+    value = next;
+    if (next.length < options.digits) return show("typing", "");
+    show("checking", "Checking");
+    findOwner(next).then(
+      // An answer for a number that has since changed is ignored.
+      (owner) => {
+        if (value !== next) return;
+        if (owner) show("found", owner);
+        else show("missing", "No account has that number. Check the digits.");
+      },
+      () => value === next && show("error", "We couldn't check that. Change a digit and try again."),
+    );
+  });
+</script>
