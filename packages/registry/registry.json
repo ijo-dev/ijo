@@ -244,6 +244,26 @@
       ]
     },
     {
+      "name": "rate-hold",
+      "type": "registry:component",
+      "title": "Rate Hold",
+      "description": "An exchange rate that is kept for a while, and says so when it changes.",
+      "categories": [
+        "ui"
+      ],
+      "dependencies": [
+        "gsap@3.13.0",
+        "@gsap/react@2.1.2"
+      ],
+      "files": [
+        {
+          "path": "src/components/rate-hold/component.tsx",
+          "type": "registry:component",
+          "target": "components/ijo/rate-hold.tsx"
+        }
+      ]
+    },
+    {
       "name": "rise-in",
       "type": "registry:component",
       "title": "Rise In",

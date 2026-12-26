@@ -62,6 +62,10 @@ import { SlidingTabs, SlidingTabsItem } from "./components/sliding-tabs/componen
 import { SlidingTabsDemo } from "./components/sliding-tabs/demo";
 import { controls as slidingTabsControls } from "./components/sliding-tabs/controls";
 import slidingTabsMeta from "./components/sliding-tabs/meta.json";
+import { RateHold } from "./components/rate-hold/component";
+import { RateHoldDemo } from "./components/rate-hold/demo";
+import { controls as rateHoldControls } from "./components/rate-hold/controls";
+import rateHoldMeta from "./components/rate-hold/meta.json";
 import { MoneyTrail } from "./components/money-trail/component";
 import { MoneyTrailDemo } from "./components/money-trail/demo";
 import { controls as moneyTrailControls } from "./components/money-trail/controls";
@@ -163,6 +167,11 @@ export const registry: RegistryEntry[] = [
     source: sources["sliding-tabs"].source,
   },
   {
+    meta: { ...(rateHoldMeta as Meta), sizeGzip: sources["rate-hold"].sizeGzip },
+    controls: rateHoldControls,
+    source: sources["rate-hold"].source,
+  },
+  {
     meta: { ...(moneyTrailMeta as Meta), sizeGzip: sources["money-trail"].sizeGzip },
     controls: moneyTrailControls,
     source: sources["money-trail"].source,
@@ -193,6 +202,7 @@ export const demos = {
   "hold-to-confirm": HoldToConfirmDemo,
   "number-roller": NumberRollerDemo,
   "sliding-tabs": SlidingTabsDemo,
+  "rate-hold": RateHoldDemo,
   "money-trail": MoneyTrailDemo,
   "account-check": AccountCheckDemo,
 } as const;
@@ -246,6 +256,8 @@ export {
   SlidingTabs,
   SlidingTabsItem,
   SlidingTabsDemo,
+  RateHold,
+  RateHoldDemo,
   MoneyTrail,
   MoneyTrailDemo,
   AccountCheck,

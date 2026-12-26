@@ -16,7 +16,7 @@ const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
  */
 export function ComponentCard({ meta, featured = false }: { meta: Meta; featured?: boolean }) {
   const Demo = demos[meta.name as keyof typeof demos];
-  const ref = useRef<HTMLAnchorElement>(null);
+  const ref = useRef<HTMLElement>(null);
   const [play, setPlay] = useState(0);
   const [playing, setPlaying] = useState(false);
 
@@ -48,20 +48,22 @@ export function ComponentCard({ meta, featured = false }: { meta: Meta; featured
   };
 
   return (
-    <Link
+    // The link sits beside the demo, not round it: demos have links and buttons of their
+    // own, and a link inside a link makes the browser tear the page apart. Its ::after
+    // covers the card, so all of it can still be pressed.
+    <article
       ref={ref}
-      href={`/library/${meta.name}`}
       onMouseEnter={start}
       onFocus={start}
       className={clsx(
-        "group flex h-full flex-col rounded-xl bg-surface-1 p-1.5 shadow-ring-hairline transition-[background-color,box-shadow] duration-200 hover:bg-surface-2 hover:shadow-raised",
+        "group relative flex h-full flex-col rounded-xl bg-surface-1 p-1.5 shadow-ring-hairline transition-[background-color,box-shadow] duration-200 hover:bg-surface-2 hover:shadow-raised has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-[var(--focus-ring,var(--primary-text))]",
         featured && "sm:col-span-2 xl:row-span-2",
       )}
     >
       <div
         className={clsx(
           "relative flex items-center justify-center overflow-hidden rounded-lg bg-bg shadow-ring-hairline",
-          featured ? "aspect-[16/9] xl:aspect-auto xl:min-h-[320px] xl:flex-1" : "aspect-[16/10]",
+          featured ? "aspect-[4/3] sm:aspect-[16/9] xl:aspect-auto xl:min-h-[320px] xl:flex-1" : "aspect-[16/10]",
         )}
       >
         <span className="absolute left-3 top-2.5 z-10 text-[11px] text-text-faint">
@@ -76,7 +78,7 @@ export function ComponentCard({ meta, featured = false }: { meta: Meta; featured
           inert
           className={clsx(
             "demo-frame pointer-events-none w-full origin-center",
-            featured ? "scale-95" : "scale-[0.7]",
+            featured ? "scale-[0.85] sm:scale-95" : "scale-[0.7]",
           )}
         >
           {Demo ? (
@@ -93,12 +95,17 @@ export function ComponentCard({ meta, featured = false }: { meta: Meta; featured
               featured ? "text-[16px] leading-6" : "text-[14px] leading-5",
             )}
           >
-            {meta.title}
+            <Link
+              href={`/library/${meta.name}`}
+              className="outline-none after:absolute after:inset-0 after:z-20 after:rounded-xl"
+            >
+              {meta.title}
+            </Link>
             <ArrowUpRight
               size={14}
               strokeWidth={1.75}
               aria-hidden
-              className="text-text-faint opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              className="text-text-faint opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100"
             />
           </h3>
           <p
@@ -114,6 +121,6 @@ export function ComponentCard({ meta, featured = false }: { meta: Meta; featured
           {meta.sizeGzip ? kb(meta.sizeGzip) : "—"}
         </span>
       </div>
-    </Link>
+    </article>
   );
 }

@@ -19,6 +19,19 @@ export type Release = {
 
 export const releases: Release[] = [
   {
+    date: "2026-12-26",
+    title: "The rate moved, and it tells you",
+    summary:
+      "Rate Hold. It keeps an exchange rate for a while, shows the time running out, and never swaps the amount behind your back.",
+    components: ["rate-hold"],
+    changes: [
+      "A thin line runs out with the time. When a new rate comes in, the amount counts to it and says how much more or less they get.",
+      "If the new rate is the same, it stays quiet.",
+      "It reads the clock, so a tab that was asleep can't show an old rate as if it still counts.",
+      "The library page no longer draws itself twice, so a press on a slow phone isn't lost.",
+    ],
+  },
+  {
     date: "2026-12-25",
     title: "Where is my money?",
     summary:
