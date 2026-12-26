@@ -1,0 +1,24 @@
+{
+  "name": "rate-hold",
+  "title": "Rate Hold",
+  "export": "RateHold",
+  "item": null,
+  "category": "UI",
+  "description": "An exchange rate that is kept for a while, and says so when it changes.",
+  "behaviour": "A thin line runs out with the time the rate is kept for. When it ends, onExpire is called once and the message says a new rate is coming. Give it a new quoteId and the amount counts to its new value, the line fills again, and the message says how much more or less they get. If the amount is the same, it says nothing, because nothing changed for anybody. Time comes from the clock and not from the animation, so a tab that was asleep can't keep an old rate alive: it checks again as soon as you look at it. The message is read out when it changes; the seconds are not, because that would never stop. Under prefers-reduced-motion: reduce the new amount is simply there.",
+  "demoChildren": [],
+  "tags": [
+    "exchange rate",
+    "currency",
+    "quote",
+    "countdown",
+    "payment",
+    "money"
+  ],
+  "plugins": [],
+  "dependencies": [
+    "gsap@3.13.0",
+    "@gsap/react@2.1.2"
+  ],
+  "added": "2026-12-26"
+}

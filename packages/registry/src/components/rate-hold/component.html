@@ -1,0 +1,151 @@
+<!--
+  Rate Hold — an exchange rate that is kept for a while, and says so when it changes.
+  Call hold.quote({ gets, rate, seconds }) every time you have a new rate.
+  It sends an "expire" event once when the time is up. Fetch a new rate there.
+  Under prefers-reduced-motion: reduce the new amount is simply there.
+-->
+<style>
+  [data-slot="rate-hold"] {
+    position: relative;
+  }
+  [data-slot="rate-hold"] p {
+    margin: 0;
+  }
+  [data-slot="rate-hold-amount"] {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="rate-hold-real"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-slot="rate-hold-line"] {
+    position: relative;
+    display: block;
+    height: 2px;
+    margin: 12px 0;
+  }
+  [data-slot="rate-hold-line"]::before,
+  [data-slot="rate-hold-fill"] {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+  }
+  [data-slot="rate-hold-line"]::before {
+    opacity: 0.2;
+  }
+  [data-slot="rate-hold-fill"] {
+    background: #c2540a;
+    transform-origin: 0 50%;
+    /* The clock moves it once a second. This joins the steps into one slow pull. */
+    transition: transform 1s linear;
+  }
+  [data-state="asking"] [data-slot="rate-hold-fill"] {
+    transition: none;
+  }
+  [data-slot="rate-hold-rate"] {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  [data-slot="rate-hold-time"] {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="rate-hold"] [data-slot="rate-hold-message"] {
+    margin-top: 8px;
+    min-height: 1lh;
+  }
+</style>
+
+<div data-slot="rate-hold" id="rate-hold" data-state="held">
+  <p data-slot="rate-hold-amount">
+    <span data-slot="rate-hold-shown" aria-hidden="true"></span>
+    <span data-slot="rate-hold-real"></span>
+  </p>
+  <span data-slot="rate-hold-line" aria-hidden="true"><span data-slot="rate-hold-fill"></span></span>
+  <p data-slot="rate-hold-rate">
+    <span data-slot="rate-hold-words"></span>
+    <span data-slot="rate-hold-time" role="timer" aria-live="off"></span>
+  </p>
+  <p data-slot="rate-hold-message" role="status"></p>
+</div>
+
+<script type="module">
+  import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+
+  const root = document.querySelector("#rate-hold");
+  const part = (name) => root.querySelector(`[data-slot='rate-hold-${name}']`);
+  const options = {
+    duration: 0.9,
+    ease: "power2.out",
+    format: (n) => "₦" + Math.round(n).toLocaleString("en-NG"),
+    say: (state, difference) =>
+      ({
+        held: "",
+        asking: "Time is up. Getting a new rate.",
+        less: `The rate moved. They get ${difference} less.`,
+        more: `The rate moved. They get ${difference} more.`,
+      })[state],
+  };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const shown = { value: null };
+  let now = null;
+  let end = 0;
+  let timer = 0;
+
+  const say = (state, change = 0) => {
+    root.dataset.state = state;
+    part("message").textContent = options.say(state, options.format(Math.abs(change)));
+  };
+
+  // Time comes from the clock, so a sleeping tab can't keep an old rate alive.
+  const check = () => {
+    clearTimeout(timer);
+    if (!now || root.dataset.state === "asking") return;
+    const whole = now.seconds * 1000;
+    const ms = Math.max(0, end - Date.now());
+    const left = Math.ceil(ms / 1000);
+    part("time").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    part("fill").style.transform = `scaleX(${ms / whole})`;
+    if (ms > 0) {
+      timer = setTimeout(check, 1000 - ((whole - ms) % 1000) || 1000);
+      return;
+    }
+    say("asking");
+    root.dispatchEvent(new CustomEvent("expire"));
+  };
+
+  root.quote = ({ gets, rate, seconds }) => {
+    const change = now ? gets - now.gets : 0;
+    if (shown.value === null) shown.value = gets;
+    now = { gets, seconds };
+    end = Date.now() + seconds * 1000;
+    part("words").textContent = rate;
+    part("real").textContent = options.format(gets);
+    say(change < 0 ? "less" : change > 0 ? "more" : "held", change);
+    gsap.to(shown, {
+      value: gets,
+      duration: reduced.matches ? 0 : options.duration,
+      ease: options.ease,
+      overwrite: true,
+      onUpdate: () => (part("shown").textContent = options.format(shown.value)),
+    });
+    part("shown").textContent = options.format(shown.value);
+    check();
+  };
+
+  document.addEventListener("visibilitychange", check);
+
+  // A made up market. Ask your own server here.
+  const rates = [1512.4, 1499.4, 1507.15, 1507.15];
+  let turn = 0;
+  const next = () => {
+    const rate = rates[turn++ % rates.length];
+    root.quote({ gets: 240 * rate, rate: `1 USD is ₦${rate.toLocaleString("en-NG")}`, seconds: 20 });
+  };
+  root.addEventListener("expire", () => setTimeout(next, 900));
+  next();
+</script>
