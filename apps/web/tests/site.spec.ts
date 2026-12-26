@@ -121,7 +121,7 @@ test("the search button opens search and Escape closes it", async ({ page }) => 
   await button.click();
 
   const dialog = page.getByRole("dialog", { name: "Search components" });
-  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("input")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(button).toBeFocused();
@@ -132,7 +132,7 @@ test("the changelog lists releases newest first and moves the ruler as you scrol
 }) => {
   await page.goto("/changelog");
   const releases = page.locator("[data-entry]");
-  await expect(releases.first()).toContainText("Where is my money?");
+  await expect(releases.first()).toContainText("The rate moved, and it tells you");
   const head = page.locator("[data-playhead]").first();
   const before = await head.evaluate((el) => el.style.getPropertyValue("--p"));
   await releases.last().scrollIntoViewIfNeeded();
@@ -266,4 +266,29 @@ test("a control moved before the page wakes up still counts", async ({ page }) =
   await page.getByLabel("Duration", { exact: true }).fill("30");
   open();
   await expect(page.getByTestId("code-block")).toContainText("duration={30}");
+});
+
+test("search pressed before the page wakes up still opens", async ({ page }) => {
+  let open = () => {};
+  const gate = new Promise<void>((resolve) => (open = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/library", { waitUntil: "commit" });
+  await page.getByRole("button", { name: "Search components" }).first().click();
+  open();
+  await expect(page.getByRole("dialog", { name: "Search components" })).toBeVisible();
+});
+
+test("no page is torn apart while it wakes up", async ({ page }) => {
+  // A link inside a link, or a time that differs, makes React throw the page away and
+  // draw it again. Anything pressed in between is lost.
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  for (const path of ["/", "/library", "/changelog", "/docs"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(errors).toEqual([]);
 });
