@@ -40,6 +40,8 @@ export function SearchTrigger() {
     const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
     window.addEventListener("ijo:open-search", onOpen);
+    // Pressed before the page woke up? layout.tsx kept a note of it.
+    if (document.documentElement.dataset.askedToSearch) onOpen();
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("ijo:open-search", onOpen);
