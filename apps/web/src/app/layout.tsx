@@ -34,8 +34,14 @@ export const viewport: Viewport = { themeColor: "#0b0a0e", colorScheme: "dark" }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
+        {/* On a slow phone you can press Search before the page has woken up. Remember it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `addEventListener("click",function(e){if(e.target.closest('[aria-label="Search components"]'))document.documentElement.dataset.askedToSearch="1"},{capture:true})`,
+          }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface-4 focus:px-3 focus:py-2 focus:text-small"
