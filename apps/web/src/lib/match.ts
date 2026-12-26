@@ -176,6 +176,18 @@ const PHRASES: Record<string, string[]> = {
     "odometer",
     "amount",
   ],
+  "rate-hold": [
+    "exchange rate",
+    "currency",
+    "convert money",
+    "rate changed",
+    "price changed",
+    "countdown",
+    "timer",
+    "expires",
+    "quote",
+    "send money abroad",
+  ],
   "money-trail": [
     "transfer",
     "pending",
